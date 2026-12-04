@@ -172,7 +172,7 @@ export class AuthService {
         .returning();
       await this.drizzle.db.insert(orgMembers).values({
         orgId: org.id,
-        userIf: user.id,
+        userId: user.id,
         role: 'admin',
       });
     }
@@ -248,7 +248,7 @@ export class AuthService {
       }),
     });
 
-    const tokenData = (await tokenRes.json()) as { access_token: string };
+    const tokenData = (await tokens.json()) as { access_token: string };
     const profileRes = await fetch('https://api.github.com/user', {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
