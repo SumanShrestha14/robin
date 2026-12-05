@@ -43,7 +43,7 @@ export interface RegisterInput {
   password: string;
 }
 
-export interface loginInput {
+export interface LoginInput {
   email: string;
   password: string;
 }
@@ -51,4 +51,9 @@ export interface loginInput {
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface JwtPayload{
+  sub: string;
+  email: string;
 }
