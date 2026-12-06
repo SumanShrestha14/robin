@@ -8,6 +8,13 @@
       "when": 1796200299267,
       "tag": "0000_pretty_shinko_yamashiro",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796544269593,
+      "tag": "0001_foamy_catseye",
+      "breakpoints": true
     }
   ]
 }
