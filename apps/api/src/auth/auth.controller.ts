@@ -1,0 +1,105 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Query,
+  Redirect,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { ConfigService } from '@nestjs/config';
+import { COOKIES_KEYS } from '@robin/constants';
+import type { JwtPayload } from '@robin/types';
+import { AuthService } from './auth.service';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { CurrentUser } from './current-user.decorator';
+
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private authService: AuthService,
+    private configService: ConfigService,
+  ) {}
+  @Post('register')
+  async register(
+    @Body() dto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const tokens = await this.authService.register(dto);
+    this.authService.setTokenCookies(res, tokens);
+    return { message: 'Registration successful' };
+  }
+
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const tokens = await this.authService.login(dto);
+    this.authService.setTokenCookies(res, tokens);
+    return { message: 'Login successful' };
+  }
+
+  @Post('logout')
+  @HttpCode(200)
+  logout(@Res({ passthrough: true }) res: Response) {
+    this.authService.clearTokenCookies(res);
+    return { message: 'Logged out successfully' };
+    return { message: 'Logged out successfully' };
+  }
+
+  @Post('refresh')
+  @HttpCode(200)
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const refreshToken = req.cookies[COOKIES_KEYS.REFRESH_TOKEN] as string;
+    const tokens = await this.authService.refreshTokens(refreshToken);
+    this.authService.setTokenCookies(res, tokens);
+    return { message: ' Tokens Refreshed' };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  me(@CurrentUser() user: JwtPayload) {
+    return user;
+  }
+
+  @Get('google')
+  @Redirect()
+  googleLogin() {
+    return { url: this.authService.getGoogleAuthUrl() };
+  }
+
+  @Get('google/callback')
+  async googleCallback(@Query('code') code: string, @Res() res: Response) {
+    const tokens = await this.authService.handleGoogleCallback(code);
+    this.authService.setTokenCookies(res, tokens);
+    return res.redirect(
+      `${this.configService.get<string>('WEB_URL')}/dashboard`,
+    );
+  }
+
+  @Get('github')
+  @Redirect()
+  githubLogin() {
+    return { url: this.authService.getGithubAuthUrl() };
+  }
+
+  @Get('github/callback')
+  async githubCallback(@Query('code') code: string, @Res() res: Response) {
+    const tokens = await this.authService.handleGithubCallBack(code);
+    this.authService.setTokenCookies(res, tokens);
+    return res.redirect(
+      `${this.configService.get<string>('WEB_URL')}/dashboard`,
+    );
+  }
+}
