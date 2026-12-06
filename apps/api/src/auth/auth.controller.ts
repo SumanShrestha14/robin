@@ -44,7 +44,7 @@ export class AuthController {
   ) {
     const tokens = await this.authService.login(dto);
     this.authService.setTokenCookies(res, tokens);
-    return { message: 'Lgoin successful' };
+    return { message: 'Login successful' };
   }
 
   @Post('logout')
