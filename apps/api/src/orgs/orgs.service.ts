@@ -65,7 +65,7 @@ export class OrgsService {
     return row;
   }
 
-  async createOrg() {
+  async createOrg(dto:CreateOrgDto , userId:string) {
     const [org] = await this.drizzle.db.insert(organizations).values({
       name: dto.name,
       slug: this.generateOrgSlug(dto.name)
