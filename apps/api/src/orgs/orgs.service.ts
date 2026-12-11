@@ -58,7 +58,7 @@ export class OrgsService {
       .innerJoin(
         orgMembers,
         and(
-          eq(orgMembers.id, organizations.id),
+          eq(orgMembers.orgId, organizations.id),
           eq(orgMembers.userId, userId),
           isNull(orgMembers.removedAt),
         ),
