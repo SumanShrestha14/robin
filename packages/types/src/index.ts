@@ -17,7 +17,7 @@ export interface Organization {
   updatedAt: string;
 }
 
-export interface OrgMember{
+export interface OrgMember {
   id: string;
   orgId: string;
   userId: string;
@@ -53,7 +53,17 @@ export interface AuthTokens {
   refreshToken: string;
 }
 
-export interface JwtPayload{
+export interface JwtPayload {
   sub: string;
   email: string;
+}
+
+export interface CreateOrgInput {
+  name: string;
+}
+
+export interface OrganizationWithMeta extends Organization {
+  memberCount: number;
+  projectCount: number;
+  role: OrgRole;
 }
