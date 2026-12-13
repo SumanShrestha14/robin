@@ -12,6 +12,7 @@
     "@hookform/resolvers": "^7.0.10",
     "@robin/constants": "workspace:*",
     "@robin/types": "workspace:*",
+    "axios": "^1.22.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",

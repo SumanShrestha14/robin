@@ -21,6 +21,7 @@ export const orgMembers = pgTable('organization_members', {
     .references(() => users.id, { onDelete: 'cascade' }),
   role: orgRoleEnum('role').notNull().default('developer'),
   createAt: timestamp('created_at').notNull().defaultNow(),
+  removedAt: timestamp('removed_at'),
 });
 
 export type Organization = typeof organizations.$inferSelect;
