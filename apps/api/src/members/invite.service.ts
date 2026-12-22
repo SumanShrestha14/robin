@@ -65,11 +65,11 @@ export class InviteService {
       { email, orgId: org.id, orgName: org.name } satisfies InvitePayload,
       {
         secret: this.configService.get('INVITE_SECRET'),
-        expiresIn: Number(INVITE_EXPIRES_IN),// TODO:
+        expiresIn: Number(INVITE_EXPIRES_IN), // TODO:
       },
     );
 
-    const inviteUrl = `${this.configService.get('WEB_URL')}/invite/accept?token=${token}`;
+    const inviteUrl = `${this.configService.get('API_URL')}/auth/invite/accept?token=${token}`;
     await this.resend.emails.send({
       from: 'Robin <noreply@robin.com>',
       to: email,
@@ -88,5 +88,51 @@ export class InviteService {
             `,
     });
     return { message: 'Invite sent' };
+  }
+
+  async acceptInvite(token: string) {
+    let payload: InvitePayload;
+    try {
+      payload = this.jwtService.verify<InvitePayload>(token, {
+        secret: this.configService.get('INVITE_SECRET'),
+      });
+    } catch {
+      throw new BadRequestException('Invalid or Expired invite link');
+    }
+    let [user] = await this.drizzle.db
+      .select()
+      .from(users)
+      .where(eq(users.email, payload.email))
+      .limit(1);
+    if (!user) {
+      const [newUser] = await this.drizzle.db
+        .insert(users)
+        .values({ email: payload.email })
+        .returning();
+      user = newUser;
+    }
+    const existing = await this.drizzle.db
+      .select()
+      .from(orgMembers)
+      .where(
+        and(
+          eq(orgMembers.userId, payload.orgId),
+          eq(orgMembers.userId, user.id),
+          isNull(orgMembers.removedAt),
+        ),
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      return { message: 'Already a member' };
+    }
+
+    await this.drizzle.db.insert(orgMembers).values({
+      orgId: payload.orgId,
+      userId: user.id,
+      role: 'developer',
+    });
+
+    return { message: 'Invite accepted', email: user.email };
   }
 }
