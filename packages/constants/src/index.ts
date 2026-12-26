@@ -5,7 +5,7 @@ export const COOKIES_KEYS = {
 
 export const ORG_ROLES = {
   ADMIN: 'admin',
-  DEVELOPER: 'develper'
+  DEVELOPER: 'developer'
 } as const;
 
 export const INVITE_EXPIRES_IN = '24h';
